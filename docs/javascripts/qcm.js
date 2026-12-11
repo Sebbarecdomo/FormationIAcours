@@ -125,6 +125,24 @@
     });
     card.appendChild(comps);
 
+    // thème (toutes les questions, ou seulement celles marquées t: "RGPD")
+    var theme = "all";
+    var nRgpd = all.filter(function (x) { return x.t === "RGPD"; }).length;
+    if (nRgpd) {
+      card.appendChild(el("p", "qz-label", "Thème"));
+      var themes = el("div", "qz-chips");
+      [["all", "Tout le programme (" + all.length + ")"], ["RGPD", "RGPD seulement (" + nRgpd + ")"]].forEach(function (t, i) {
+        var lab = el("label", "qz-chip");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = "qz-theme"; inp.value = t[0]; inp.checked = i === 0;
+        inp.addEventListener("change", function () { theme = t[0]; });
+        lab.appendChild(inp);
+        lab.appendChild(document.createTextNode(" " + t[1]));
+        themes.appendChild(lab);
+      });
+      card.appendChild(themes);
+    }
+
     // nombre
     countRow.appendChild(el("p", "qz-label", "Nombre de questions"));
     var counts = el("div", "qz-chips");
@@ -146,8 +164,14 @@
       var picked = Array.prototype.filter.call(comps.querySelectorAll("input"), function (x) { return x.checked; })
         .map(function (x) { return x.value; });
       if (!picked.length) { warn.textContent = "Coche au moins une compétence."; return; }
-      if (mode === "exam") { start(root, mode, examPick(all, picked)); return; }
-      var pool = shuffle(all.filter(function (x) { return picked.indexOf(x.c) !== -1; }));
+      var pool = shuffle(all.filter(function (x) {
+        return picked.indexOf(x.c) !== -1 && (theme === "all" || x.t === theme);
+      }));
+      if (!pool.length) { warn.textContent = "Aucune question pour ce choix : le RGPD fait partie de C2, coche C2."; return; }
+      if (mode === "exam") {
+        start(root, mode, theme === "all" ? examPick(all, picked) : pool.slice(0, EXAM_COUNT));
+        return;
+      }
       var v = counts.querySelector("input:checked").value;
       var n = v === "Toutes" ? pool.length : Number(v);
       start(root, mode, pool.slice(0, Math.min(n, pool.length)));

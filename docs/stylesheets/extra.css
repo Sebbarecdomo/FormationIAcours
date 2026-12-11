@@ -65,3 +65,8 @@
 .qz-review-you { color: #c62828; }
 .qz-review-ok { color: #2e7d32; font-weight: 600; }
 .qz-review-e { white-space: pre-line; color: var(--md-default-fg-color--light); }
+
+/* ---------- Mots définis cliquables (glossary-links.js) ---------- */
+.md-typeset a.gl-link { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--md-accent-fg-color); text-underline-offset: 3px; }
+.md-typeset a.gl-link:hover { color: var(--md-accent-fg-color); }
+.md-typeset tr.gl-target, .md-typeset tr:target { background: rgba(255, 193, 7, .22); }

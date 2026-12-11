@@ -44,7 +44,7 @@ nav:
   - Réviser:
       - QCM interactif: qcm.md
       - 06 · Questions de révision: 06-revision-qcm.md
-      - 07 · Glossaire: 07-glossaire.md
+      - 07 · Définitions des termes: 07-glossaire.md
 
 markdown_extensions:
   - tables
@@ -66,4 +66,6 @@ extra_css:
   - stylesheets/extra.css
 extra_javascript:
   - javascripts/qcm-questions.js
+  - javascripts/qcm-rgpd.js
   - javascripts/qcm.js
+  - javascripts/glossary-links.js
