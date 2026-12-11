@@ -1,0 +1,16 @@
+/* Tableaux : pleine largeur, texte qui revient à la ligne */
+.md-typeset table:not([class]) { display: table; width: 100%; font-size: .72rem; }
+.md-typeset table:not([class]) td, .md-typeset table:not([class]) th { vertical-align: top; }
+
+/* QCM */
+.qcm-q { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 10px; padding: .8rem 1rem; margin: 0 0 1rem; }
+.qcm-q legend { font-weight: 600; padding: 0 .3rem; }
+.qcm-tag { display: inline-block; font-size: .65rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px;
+  background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
+.qcm-opt { display: block; padding: .45rem .3rem; min-height: 1.6rem; cursor: pointer; border-radius: 6px; }
+.qcm-opt:hover { background: var(--md-default-fg-color--lightest); }
+.qcm-expl { margin: .4rem 0 0; font-size: .75rem; }
+.qcm-ok { border-color: #2e7d32; background: rgba(46, 125, 50, .07); }
+.qcm-ko { border-color: #c62828; background: rgba(198, 40, 40, .06); }
+.qcm-bar { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1rem; }
+.qcm-score { font-weight: 700; font-size: .9rem; margin-top: 1rem; }

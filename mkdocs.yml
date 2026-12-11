@@ -1,0 +1,68 @@
+site_name: Formation IA — Fiches de cours
+site_description: Fiches de révision du parcours « Concevoir et implémenter une solution d'IA » (projet fil rouge InduSense 4.0)
+site_url: https://sebbarecdomo.github.io/FormationIAcours/
+repo_url: https://github.com/Sebbarecdomo/FormationIAcours
+repo_name: FormationIAcours
+docs_dir: docs
+
+theme:
+  name: material
+  language: fr
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Passer en mode sombre
+    - scheme: slate
+      primary: indigo
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Passer en mode clair
+
+nav:
+  - Accueil: index.md
+  - Examen:
+      - 00 · Certification: 00-certification.md
+      - 05 · Étapes restantes: 05-etapes-restantes.md
+  - Comprendre:
+      - 01 · Fondamentaux ML: 01-fondamentaux-ml.md
+      - 03 · Projet InduSense: 03-projet-indusense.md
+      - 09 · RGPD, les 7 principes: 09-rgpd-7-principes.md
+  - Construire:
+      - 02 · Bronze / Silver / Gold: 02-architecture-medaillon.md
+      - 10 · Pipeline complet: 10-pipeline-bronze-silver-gold.md
+      - 04 · Environnement: 04-environnement.md
+  - Réviser:
+      - QCM interactif: qcm.md
+      - 06 · Questions de révision: 06-revision-qcm.md
+      - 07 · Glossaire: 07-glossaire.md
+
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_css:
+  - stylesheets/extra.css
+extra_javascript:
+  - javascripts/qcm.js

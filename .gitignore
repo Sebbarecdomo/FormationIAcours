@@ -1,0 +1,10 @@
+# Privé : ne jamais publier
+cours/
+08- note.md
+
+# Site généré par MkDocs
+site/
+
+# Environnement
+.venv/
+__pycache__/
