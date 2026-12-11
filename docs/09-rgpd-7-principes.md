@@ -99,25 +99,31 @@ Le RGPD s'applique **en plus**, dès qu'il y a des données personnelles.
     La question à se poser : **à quoi sert l'IA, concrètement, et qui en subit les effets ?**
     C'est l'usage qui décide du niveau, pas la technique utilisée.
 
-### 5 cas d'entraînement, avec les réponses
+### Cas d'entraînement, avec les réponses
 
-| N°  | Cas                                                                                                 | Niveau              | Pourquoi                                                                                                                         |
-| --- | --------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 01  | Une mairie note les ménages (plaintes, amendes) et les fait reculer dans la file logement et crèche | **3 – Interdit**    | **Notation sociale** : on pénalise des gens dans un domaine sans rapport avec leur comportement. Article 5, point c.             |
-| 02  | Un centre d'appels analyse voix et visage des salariés en réunion pour mesurer leur enthousiasme    | **3 – Interdit**    | **Reconnaissance des émotions au travail** (interdite aussi à l'école), sauf raison médicale ou de sécurité. Article 5, point f. |
-| 03  | Une enseigne fait aspirer des portraits sur le Web et en vidéosurveillance pour une base faciale    | **3 – Interdit**    | **Collecte de visages sans ciblage** pour la reconnaissance faciale. Article 5, point e.                                         |
-| 04  | La police classe des habitants comme futurs délinquants d'après leur personnalité et leur profil    | **3 – Interdit**    | **Police prédictive sur le seul profil**, sans faits objectifs. Article 5, point d.                                              |
-| 05  | Un logisticien note les CV et ne montre aux recruteurs que les 30 % les mieux classés               | **2 – Haut risque** | Le **recrutement** est dans la liste du haut risque (annexe III, point 4).                                                       |
+| N°  | Cas                                                                                                                           | Niveau              | Pourquoi                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | Une mairie note les ménages (plaintes, amendes) et les fait reculer dans la file logement et crèche                           | **3 – Interdit**    | **Notation sociale** : on pénalise des gens dans un domaine sans rapport avec leur comportement. Article 5, point c.             |
+| 02  | Un centre d'appels analyse voix et visage des salariés en réunion pour mesurer leur enthousiasme                              | **3 – Interdit**    | **Reconnaissance des émotions au travail** (interdite aussi à l'école), sauf raison médicale ou de sécurité. Article 5, point f. |
+| 03  | Une enseigne fait aspirer des portraits sur le Web et en vidéosurveillance pour une base faciale                              | **3 – Interdit**    | **Collecte de visages sans ciblage** pour la reconnaissance faciale. Article 5, point e.                                         |
+| 04  | La police classe des habitants comme futurs délinquants d'après leur personnalité et leur profil                              | **3 – Interdit**    | **Police prédictive sur le seul profil**, sans faits objectifs. Article 5, point d.                                              |
+| 05  | Un logisticien note les CV et ne montre aux recruteurs que les 30 % les mieux classés                                         | **2 – Haut risque** | Le **recrutement** est dans la liste du haut risque (annexe III, point 4).                                                       |
+| 06  | Une commune recommande l'octroi d'une aide au logement (ressources, loyer, foyer) ; l'agent peut s'en écarter                 | **2 – Haut risque** | Accès à une **aide publique essentielle** (annexe III, point 5). Pas interdit : les critères ont un rapport direct avec l'aide.  |
+| 08  | Une banque calcule un score de solvabilité ; sous un seuil, le dossier part vers un refus sauf décision motivée d'un analyste | **2 – Haut risque** | Évaluation de la solvabilité pour un **crédit** (annexe III, point 5).                                                           |
+| 10  | Le SAMU teste un logiciel qui recommande d'envoyer une équipe ou de mettre l'appel en attente                                 | **2 – Haut risque** | **Tri des appels d'urgence** et envoi des secours (annexe III, point 5).                                                         |
 
 !!! warning "Les pièges"
     - **Cas 04 :** si l'IA aidait seulement un enquêteur humain, à partir de **faits objectifs et vérifiables**, ce ne serait plus interdit mais du haut risque.
     - **Cas 05 :** 70 % des candidats sont écartés **sans qu'un humain les regarde**. Or le haut risque exige un **contrôle humain réel**.
       Le logisticien doit aussi informer les candidats et les représentants du personnel, garder les journaux (logs) et surveiller les biais.
+    - **Cas 06, 08, 10 :** l'IA recommande, un humain décide. Le risque est le **biais d'automatisation** : suivre la machine par habitude. Au cas 08, un score décisif peut déjà compter comme une décision automatique (Cour de justice de l'UE, arrêt SCHUFA, 2023).
+    - **Cas 06 contre cas 01 :** même domaine (aides), mais au cas 01 on pénalisait pour des faits sans rapport (amendes) : notation sociale, donc interdit.
 
 ### Ce que le RGPD ajoute
 
 | Cas      | Point RGPD                                                                                                                                         |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 02 et 03 | Visage et voix utilisés pour identifier ou analyser quelqu'un = **données biométriques**, donc **sensibles** (article 9). Interdites par principe. |
-| 05       | **Article 22** : droit de ne pas subir une décision **entièrement automatique** qui a un effet important (être écarté d'un emploi).                |
+| 05, 08   | **Article 22** : droit de ne pas subir une décision **entièrement automatique** qui a un effet important (être écarté d'un emploi, d'un crédit).   |
+| 10       | Un appel au SAMU contient des **données de santé**, donc sensibles (article 9).                                                                    |
 | Tous     | Les 7 principes vus plus haut s'appliquent : licéité, finalité, minimisation…                                                                      |
