@@ -1,9 +1,11 @@
 // QCM interactif : une question à la fois, mode entraînement ou examen blanc.
+// Une question peut avoir une seule bonne réponse (a: 2) ou plusieurs (a: [0, 2]).
 (function () {
   var EXAM_COUNT = 15;
   var EXAM_SECONDS = 45 * 60;
   var STORE_KEY = "qcm-indusense-best";
-  var LETTERS = ["A", "B", "C", "D", "E"];
+  var LETTERS = ["A", "B", "C", "D", "E", "F"];
+  var COMPS = ["C1", "C2", "C4"];
 
   // ---------- petits outils ----------
   function el(tag, cls, text) {
@@ -33,15 +35,39 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(b)); } catch (e) { /* navigateur privé */ }
     return b;
   }
-  // Mélange aussi les réponses d'une question, en gardant la bonne.
+  function isMulti(item) { return Array.isArray(item.a); }
+  function goodList(item) { return isMulti(item) ? item.a : [item.a]; }
+  function isCorrect(item) {
+    if (isMulti(item)) {
+      var p = item.picked || [];
+      return p.length === item.a.length && p.every(function (k) { return item.a.indexOf(k) !== -1; });
+    }
+    return item.picked === item.a;
+  }
+  function hasAnswer(item) { return isMulti(item) ? (item.picked || []).length > 0 : item.picked !== null; }
+  function answerText(item, ks) {
+    return ks.map(function (k) { return "« " + item.o[k] + " »"; }).join(" + ");
+  }
+  // Mélange les réponses (sauf Vrai/Faux), en gardant la ou les bonnes.
   function prepare(item) {
-    var order = shuffle(item.o.map(function (_, k) { return k; }));
+    var idx = item.o.map(function (_, k) { return k; });
+    var order = item.o.length <= 2 ? idx : shuffle(idx);
+    var map = function (k) { return order.indexOf(k); };
     return {
       c: item.c, q: item.q, e: item.e,
       o: order.map(function (k) { return item.o[k]; }),
-      a: order.indexOf(item.a),
-      picked: null
+      a: Array.isArray(item.a) ? item.a.map(map).sort() : map(item.a),
+      picked: Array.isArray(item.a) ? [] : null
     };
+  }
+  // Examen blanc : même nombre de questions par compétence, comme l'épreuve (5 C1, 5 C2, 5 C4).
+  function examPick(all, picked) {
+    var per = Math.floor(EXAM_COUNT / picked.length), extra = EXAM_COUNT % picked.length, out = [];
+    picked.forEach(function (c, i) {
+      var pool = shuffle(all.filter(function (x) { return x.c === c; }));
+      out = out.concat(pool.slice(0, per + (i < extra ? 1 : 0)));
+    });
+    return shuffle(out);
   }
 
   // ---------- état ----------
@@ -66,6 +92,7 @@
     // mode
     var modes = el("div", "qz-modes");
     var mode = "train";
+    var countRow = el("div");
     function modeBtn(id, title, desc) {
       var b = el("button", "qz-mode");
       b.type = "button";
@@ -81,13 +108,13 @@
       modes.appendChild(b);
     }
     modeBtn("train", "Entraînement", "Correction et explication après chaque question");
-    modeBtn("exam", "Examen blanc", EXAM_COUNT + " questions au hasard, 45 min, correction à la fin");
+    modeBtn("exam", "Examen blanc", EXAM_COUNT + " questions (5 par compétence), 45 min, correction à la fin");
     card.appendChild(modes);
 
     // compétences
     card.appendChild(el("p", "qz-label", "Compétences"));
     var comps = el("div", "qz-chips");
-    ["C1", "C2", "C4"].forEach(function (c) {
+    COMPS.forEach(function (c) {
       var n = all.filter(function (x) { return x.c === c; }).length;
       var lab = el("label", "qz-chip");
       var inp = document.createElement("input");
@@ -99,10 +126,9 @@
     card.appendChild(comps);
 
     // nombre
-    var countRow = el("div");
     countRow.appendChild(el("p", "qz-label", "Nombre de questions"));
     var counts = el("div", "qz-chips");
-    [10, 20, "Toutes"].forEach(function (n, i) {
+    [10, 20, 40, "Toutes"].forEach(function (n, i) {
       var lab = el("label", "qz-chip");
       var inp = document.createElement("input");
       inp.type = "radio"; inp.name = "qz-count"; inp.value = n; inp.checked = i === 0;
@@ -120,13 +146,10 @@
       var picked = Array.prototype.filter.call(comps.querySelectorAll("input"), function (x) { return x.checked; })
         .map(function (x) { return x.value; });
       if (!picked.length) { warn.textContent = "Coche au moins une compétence."; return; }
+      if (mode === "exam") { start(root, mode, examPick(all, picked)); return; }
       var pool = shuffle(all.filter(function (x) { return picked.indexOf(x.c) !== -1; }));
-      var n;
-      if (mode === "exam") { n = EXAM_COUNT; }
-      else {
-        var v = counts.querySelector("input:checked").value;
-        n = v === "Toutes" ? pool.length : Number(v);
-      }
+      var v = counts.querySelector("input:checked").value;
+      var n = v === "Toutes" ? pool.length : Number(v);
       start(root, mode, pool.slice(0, Math.min(n, pool.length)));
     });
     card.appendChild(go);
@@ -136,6 +159,7 @@
 
   // ---------- écran 2 : questions ----------
   function start(root, mode, list) {
+    stopTimer();
     S = { mode: mode, list: list.map(prepare), i: 0, left: EXAM_SECONDS, answered: false };
     if (mode === "exam") {
       timer = setInterval(function () {
@@ -151,6 +175,7 @@
   function question(root) {
     var item = S.list[S.i];
     var total = S.list.length;
+    var multi = isMulti(item);
     S.answered = false;
     root.innerHTML = "";
     var card = el("div", "qz-card");
@@ -168,12 +193,32 @@
     card.appendChild(bar);
 
     card.appendChild(el("h2", "qz-question", item.q));
+    if (multi) { card.appendChild(el("p", "qz-hint", "Plusieurs réponses possibles : " + item.a.length + " bonnes réponses.")); }
 
     var opts = el("div", "qz-opts");
     var feedback = el("div", "qz-feedback");
-    var next = el("button", "md-button md-button--primary qz-next", S.i + 1 < total ? "Question suivante" : "Voir mon résultat");
+    var nextLabel = S.i + 1 < total ? "Question suivante" : "Voir mon résultat";
+    var next = el("button", "md-button md-button--primary qz-next", multi && S.mode === "train" ? "Valider" : nextLabel);
     next.type = "button";
     next.disabled = true;
+
+    function reveal() {
+      S.answered = true;
+      var good = goodList(item);
+      var mine = multi ? item.picked : [item.picked];
+      Array.prototype.forEach.call(opts.children, function (x, j) {
+        x.disabled = true;
+        x.classList.remove("is-picked");
+        if (good.indexOf(j) !== -1) { x.classList.add("is-good"); }
+        else if (mine.indexOf(j) !== -1) { x.classList.add("is-bad"); }
+      });
+      var ok = isCorrect(item);
+      feedback.className = "qz-feedback " + (ok ? "is-good" : "is-bad");
+      feedback.textContent = (ok ? "Bonne réponse !" : "Raté. " + (multi ? "Bonnes réponses : " : "Bonne réponse : ") + answerText(item, good) + ".") + "\n" + item.e;
+      next.textContent = nextLabel;
+      next.disabled = false;
+      next.focus();
+    }
 
     item.o.forEach(function (txt, k) {
       var b = el("button", "qz-opt");
@@ -182,21 +227,16 @@
       b.appendChild(el("span", null, txt));
       b.addEventListener("click", function () {
         if (S.answered) { return; }
-        item.picked = k;
-        if (S.mode === "train") {
-          S.answered = true;
-          Array.prototype.forEach.call(opts.children, function (x, j) {
-            x.disabled = true;
-            if (j === item.a) { x.classList.add("is-good"); }
-            else if (j === k) { x.classList.add("is-bad"); }
-          });
-          var ok = k === item.a;
-          feedback.className = "qz-feedback " + (ok ? "is-good" : "is-bad");
-          feedback.textContent = (ok ? "Bonne réponse ! " : "Raté. Bonne réponse : « " + item.o[item.a] + " ». ") + item.e;
-        } else {
-          Array.prototype.forEach.call(opts.children, function (x) { x.classList.remove("is-picked"); });
-          b.classList.add("is-picked");
+        if (multi) {
+          var p = item.picked, at = p.indexOf(k);
+          if (at === -1) { p.push(k); b.classList.add("is-picked"); } else { p.splice(at, 1); b.classList.remove("is-picked"); }
+          next.disabled = p.length === 0;
+          return;
         }
+        item.picked = k;
+        if (S.mode === "train") { reveal(); return; }
+        Array.prototype.forEach.call(opts.children, function (x) { x.classList.remove("is-picked"); });
+        b.classList.add("is-picked");
         next.disabled = false;
         next.focus();
       });
@@ -210,6 +250,7 @@
     quit.type = "button";
     quit.addEventListener("click", function () { home(root); });
     next.addEventListener("click", function () {
+      if (multi && S.mode === "train" && !S.answered) { reveal(); return; }
       if (S.i + 1 < total) { S.i++; question(root); } else { finish(root); }
     });
     actions.appendChild(quit);
@@ -223,15 +264,14 @@
   function finish(root) {
     stopTimer();
     var list = S.list;
-    var good = list.filter(function (x) { return x.picked === x.a; }).length;
+    var good = list.filter(isCorrect).length;
     var pct = Math.round((good / list.length) * 100);
     var best = saveBest(S.mode, pct);
     root.innerHTML = "";
     var card = el("div", "qz-card");
 
     card.appendChild(el("p", "qz-muted", S.mode === "exam" ? "Résultat de l'examen blanc" : "Résultat de l'entraînement"));
-    var big = el("div", "qz-score " + (pct >= 70 ? "is-good" : "is-bad"), pct + " %");
-    card.appendChild(big);
+    card.appendChild(el("div", "qz-score " + (pct >= 70 ? "is-good" : "is-bad"), pct + " %"));
     card.appendChild(el("p", "qz-summary", good + " bonnes réponses sur " + list.length + ". " +
       (pct >= 70 ? "Au-dessus du seuil de 70 % de la certification. Bravo !" : "Sous le seuil de 70 % : relis les fiches puis recommence.")));
     card.appendChild(el("p", "qz-muted", "Ton meilleur score dans ce mode : " + best[S.mode] + " %"));
@@ -243,10 +283,10 @@
     ["Compétence", "Bonnes réponses", "Taux"].forEach(function (h) { var th = el("th", null, h); th.scope = "col"; hr.appendChild(th); });
     thead.appendChild(hr); table.appendChild(thead);
     var tbody = el("tbody");
-    ["C1", "C2", "C4"].forEach(function (c) {
+    COMPS.forEach(function (c) {
       var mine = list.filter(function (x) { return x.c === c; });
       if (!mine.length) { return; }
-      var ok = mine.filter(function (x) { return x.picked === x.a; }).length;
+      var ok = mine.filter(isCorrect).length;
       var tr = el("tr");
       var th = el("th", null, c); th.scope = "row"; tr.appendChild(th);
       tr.appendChild(el("td", null, ok + " / " + mine.length));
@@ -257,14 +297,15 @@
     card.appendChild(table);
 
     // erreurs
-    var wrong = list.filter(function (x) { return x.picked !== x.a; });
+    var wrong = list.filter(function (x) { return !isCorrect(x); });
     if (wrong.length) {
       card.appendChild(el("h3", "qz-sub", "À revoir (" + wrong.length + ")"));
       wrong.forEach(function (x) {
         var box = el("div", "qz-review");
         box.appendChild(el("p", "qz-review-q", "[" + x.c + "] " + x.q));
-        box.appendChild(el("p", "qz-review-you", "Ta réponse : " + (x.picked === null ? "aucune" : x.o[x.picked])));
-        box.appendChild(el("p", "qz-review-ok", "Bonne réponse : " + x.o[x.a]));
+        box.appendChild(el("p", "qz-review-you", "Ta réponse : " +
+          (hasAnswer(x) ? answerText(x, isMulti(x) ? x.picked.slice().sort() : [x.picked]) : "aucune")));
+        box.appendChild(el("p", "qz-review-ok", "Bonne réponse : " + answerText(x, goodList(x))));
         box.appendChild(el("p", "qz-review-e", x.e));
         card.appendChild(box);
       });
@@ -282,7 +323,7 @@
       redo.type = "button";
       redo.addEventListener("click", function () {
         var originals = wrong.map(function (x) {
-          return { c: x.c, q: x.q, e: x.e, o: x.o.slice(), a: x.a };
+          return { c: x.c, q: x.q, e: x.e, o: x.o.slice(), a: isMulti(x) ? x.a.slice() : x.a };
         });
         start(root, "train", shuffle(originals));
       });

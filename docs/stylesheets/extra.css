@@ -7,6 +7,7 @@
   background: var(--md-default-bg-color); box-shadow: 0 2px 10px rgba(0,0,0,.05); }
 .md-typeset .qz-title { margin: 0 0 .3rem; }
 .qz-muted { color: var(--md-default-fg-color--light); font-size: .72rem; margin: .2rem 0 .8rem; }
+.qz-hint { font-size: .72rem; font-weight: 600; color: var(--md-accent-fg-color); margin: -.4rem 0 .6rem; }
 .qz-label { font-weight: 700; font-size: .75rem; margin: 1rem 0 .4rem; }
 .qz-warn { color: #c62828; font-weight: 600; }
 
@@ -45,7 +46,7 @@
 .qz-opt.is-bad { border-color: #c62828; background: rgba(198, 40, 40, .08); }
 .qz-opt.is-bad .qz-letter { background: #c62828; color: #fff; }
 
-.qz-feedback { margin-top: .9rem; font-size: .78rem; line-height: 1.5; border-radius: 10px; }
+.qz-feedback { white-space: pre-line; margin-top: .9rem; font-size: .78rem; line-height: 1.5; border-radius: 10px; }
 .qz-feedback.is-good, .qz-feedback.is-bad { padding: .7rem .9rem; }
 .qz-feedback.is-good { background: rgba(46, 125, 50, .1); }
 .qz-feedback.is-bad { background: rgba(198, 40, 40, .08); }
@@ -63,4 +64,4 @@
 .qz-review-q { font-weight: 700; }
 .qz-review-you { color: #c62828; }
 .qz-review-ok { color: #2e7d32; font-weight: 600; }
-.qz-review-e { color: var(--md-default-fg-color--light); }
+.qz-review-e { white-space: pre-line; color: var(--md-default-fg-color--light); }
