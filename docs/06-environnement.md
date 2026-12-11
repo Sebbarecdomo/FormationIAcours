@@ -1,14 +1,16 @@
-# 04 — Environnement technique
+# 06 — Environnement technique
 
 > **En clair :** un projet Python a besoin d'une version de Python et de bibliothèques (pandas, SQLAlchemy…).
 > **uv** installe tout ça dans un dossier `.venv` (environnement virtuel) **propre au projet**,
 > pour que tes projets ne se mélangent pas entre eux.
 
-## Poste (vérifié le 10/12/2026)
+## 1. Poste (vérifié le 10/12/2026)
+
 Windows 11 · Chocolatey (installe des logiciels en ligne de commande) · Docker Desktop (lance PostgreSQL dans un conteneur)
 · VS Code · uv · Git · Discord.
 
-## Les fichiers importants du projet
+## 2. Les fichiers importants du projet
+
 | Fichier           | Rôle                                                                      | Dans Git ?    |
 | ----------------- | ------------------------------------------------------------------------- | ------------- |
 | `pyproject.toml`  | La **liste de courses** : le nom du projet et les bibliothèques demandées | ✅ oui        |
@@ -17,21 +19,29 @@ Windows 11 · Chocolatey (installe des logiciels en ligne de commande) · Docker
 | `.venv/`          | Les bibliothèques installées (lourd, se recrée)                           | ❌ non        |
 | `.env`            | Les mots de passe (base de données…)                                      | ❌ **jamais** |
 | `datas/`          | Les fichiers sources (contiennent des noms d'opérateurs)                  | ❌ non        |
+| `Makefile`        | Les raccourcis de commandes (`make migrate`, `make bronze`…)              | ✅ oui        |
+| `.docker/`        | Le montage Docker de la base PostgreSQL (un dépôt séparé)                 | ❌ non        |
+| `artifacts/`      | Les rapports générés par le projet (ils se recréent)                      | ❌ non        |
 
-## Créer le projet (une seule fois)
+> La carte complète du projet, fichier par fichier, est dans la fiche [09 — Projet pas à pas](09-projet-pas-a-pas.md), partie 1.3.
+
+## 3. Créer le projet (une seule fois)
+
 Les notes de cours oublient `uv init` : sans `pyproject.toml`, `uv add` échoue.
 
 ```bash
-uv init                                   # crée pyproject.toml
-uv python install 3.15                    # télécharge Python 3.15
-uv python pin 3.15                        # écrit .python-version
+uv init --no-package --python 3.15        # crée pyproject.toml, .python-version, .gitignore et le dépôt Git
 uv add --dev ipykernel jupyterlab         # crée .venv et installe les outils notebook
-uv add pandas sqlalchemy alembic          # ajoute une bibliothèque au projet
+uv add pandas sqlalchemy alembic          # ajoute des bibliothèques au projet
 ```
+- `--no-package` : un projet simple (des scripts et un notebook), pas une bibliothèque à distribuer.
+  Sans cette option, uv crée en plus un dossier `src/` dont on n'a pas besoin ici.
+- `--python 3.15` : écrit la version dans `.python-version`. Si Python 3.15 manque sur le PC : `uv python install 3.15`.
 - `--dev` : outil pour **toi** (Jupyter), pas nécessaire pour faire tourner le projet en production.
 - `uv venv` est facultatif : `uv add` et `uv sync` créent `.venv` automatiquement.
 
-## Au quotidien
+## 4. Au quotidien
+
 ```bash
 uv sync                          # remet l'environnement à jour d'après uv.lock (après un git pull)
 uv run jupyter lab               # lance Jupyter dans le navigateur
@@ -40,17 +50,20 @@ uv run python mon_script.py      # lance un script avec le bon Python
 - `uv run` = « lance cette commande **dans** l'environnement du projet ». Pas besoin d'activer `.venv`.
 - Dans VS Code : ouvrir le notebook, puis **Select Kernel** → choisir `.venv`.
 
-## Changer de machine
+## 5. Changer de machine
+
 ```bash
 git clone <url-du-depot>
 cd <dossier>
 uv sync          # recrée exactement le même environnement
 ```
 
-## Outils par sprint
+## 6. Outils par sprint
+
 Les outils en **gras** sont ceux que tu utiliseras le plus.
 
-### Sprint 1 — Données
+### 6.1 Sprint 1 — Données
+
 | Outil                        | Sert à                                                  |
 | ---------------------------- | ------------------------------------------------------- |
 | **pandas**                   | Manipuler des tableaux de données                       |
@@ -70,21 +83,23 @@ Les outils en **gras** sont ceux que tu utiliseras le plus.
 | fairlearn                    | Mesurer l'équité d'un modèle                            |
 | sktime                       | Séries temporelles                                      |
 
-### Sprint 2 — Modèles
-| Outil                  | Sert à                                |
-| ---------------------- | ------------------------------------- |
-| **scikit-learn**       | Modèles classiques                    |
-| **TensorFlow / Keras** | Réseaux de neurones                   |
-| **SHAP**               | Expliquer les prédictions             |
-| **Optuna**             | Régler les paramètres automatiquement |
-| **MLflow**             | Tracking + registre de modèles        |
-| **Evidently**          | Détecter la dérive                    |
-| Albumentations         | Augmenter des images                  |
-| TensorBoard            | Visualiser un entraînement            |
-| CodeCarbon             | Mesurer l'énergie consommée           |
-| Pydantic               | Valider des données d'entrée          |
+### 6.2 Sprint 2 — Modèles
 
-### Sprint 3 — Industrialisation
+| Outil                  | Sert à                                     |
+| ---------------------- | ------------------------------------------ |
+| **scikit-learn**       | Modèles classiques                         |
+| **TensorFlow / Keras** | Réseaux de neurones                        |
+| **SHAP**               | Expliquer les prédictions                  |
+| **Optuna**             | Régler les hyperparamètres automatiquement |
+| **MLflow**             | Tracking + registre de modèles             |
+| **Evidently**          | Détecter la dérive                         |
+| Albumentations         | Augmenter des images                       |
+| TensorBoard            | Visualiser un entraînement                 |
+| CodeCarbon             | Mesurer l'énergie consommée                |
+| Pydantic               | Valider des données d'entrée               |
+
+### 6.3 Sprint 3 — Industrialisation
+
 | Outil                 | Sert à                                         |
 | --------------------- | ---------------------------------------------- |
 | **FastAPI / Uvicorn** | Exposer le modèle en API                       |
@@ -99,7 +114,8 @@ Les outils en **gras** sont ceux que tu utiliseras le plus.
 | Prometheus / Grafana  | Surveiller l'application (monitoring)          |
 | Locust / k6           | Tests de charge                                |
 
-### Sprint 4 — Exploitation
+### 6.4 Sprint 4 — Exploitation
+
 | Outil                  | Sert à                                      |
 | ---------------------- | ------------------------------------------- |
 | **MLflow / DVC**       | Suivi des versions de modèles et de données |

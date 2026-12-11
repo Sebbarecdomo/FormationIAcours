@@ -1,4 +1,4 @@
-// Banque de 100 questions sur le RGPD (compétence C2), thème « RGPD ».
+// Banque de questions sur le RGPD (compétence C2), thème « RGPD ».
 // Même format que qcm-questions.js, avec t: "RGPD" pour pouvoir filtrer.
 (function () {
   var R = [

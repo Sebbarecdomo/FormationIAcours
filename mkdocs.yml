@@ -7,6 +7,7 @@ docs_dir: docs
 
 theme:
   name: material
+  custom_dir: overrides
   language: fr
   features:
     - navigation.sections
@@ -31,20 +32,42 @@ theme:
 nav:
   - Accueil: index.md
   - Examen:
-      - 00 · Certification: 00-certification.md
-      - 05 · Étapes restantes: 05-etapes-restantes.md
+      - 01 · Certification: 01-certification.md
+      - 02 · Étapes restantes: 02-etapes-restantes.md
   - Comprendre:
-      - 01 · Fondamentaux ML: 01-fondamentaux-ml.md
-      - 03 · Projet InduSense: 03-projet-indusense.md
-      - 09 · RGPD, les 7 principes: 09-rgpd-7-principes.md
+      - 03 · Fondamentaux ML: 03-fondamentaux-ml.md
+      - 04 · Projet InduSense: 04-projet-indusense.md
+      - 05 · RGPD et IA Act: 05-rgpd-ia-act.md
   - Construire:
-      - 02 · Bronze / Silver / Gold: 02-architecture-medaillon.md
-      - 10 · Pipeline complet: 10-pipeline-bronze-silver-gold.md
-      - 04 · Environnement: 04-environnement.md
+      - 06 · Environnement: 06-environnement.md
+      - 07 · Bronze / Silver / Gold: 07-architecture-medaillon.md
+      - 08 · Pipeline complet: 08-pipeline-bronze-silver-gold.md
+      - 09 · Projet pas à pas: 09-projet-pas-a-pas.md
   - Réviser:
+      - 10 · Questions de révision: 10-questions-revision.md
+      - 11 · Définitions des termes: 11-definitions.md
       - QCM interactif: qcm.md
-      - 06 · Questions de révision: 06-revision-qcm.md
-      - 07 · Définitions des termes: 07-glossaire.md
+
+# Les anciennes adresses (avant la renumérotation du 11/12/2026) renvoient vers les nouvelles.
+plugins:
+  - search
+  - redirects:
+      redirect_maps:
+        00-certification.md: 01-certification.md
+        05-etapes-restantes.md: 02-etapes-restantes.md
+        01-fondamentaux-ml.md: 03-fondamentaux-ml.md
+        03-projet-indusense.md: 04-projet-indusense.md
+        09-rgpd-7-principes.md: 05-rgpd-ia-act.md
+        04-environnement.md: 06-environnement.md
+        02-architecture-medaillon.md: 07-architecture-medaillon.md
+        10-pipeline-bronze-silver-gold.md: 08-pipeline-bronze-silver-gold.md
+        06-revision-qcm.md: 10-questions-revision.md
+        07-glossaire.md: 11-definitions.md
+
+# Un lien vers un titre qui n'existe pas fait échouer la construction (avec --strict).
+validation:
+  links:
+    anchors: warn
 
 markdown_extensions:
   - tables
@@ -57,6 +80,7 @@ markdown_extensions:
   - pymdownx.highlight
   - pymdownx.inlinehilite
   - pymdownx.superfences:
+      preserve_tabs: true   # garde les tabulations dans les blocs de code (indispensable pour un Makefile)
       custom_fences:
         - name: mermaid
           class: mermaid

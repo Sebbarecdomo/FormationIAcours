@@ -1,12 +1,15 @@
-# 09 — RGPD : les 7 principes, appliqués à InduSense
+# 05 — RGPD et IA Act, appliqués à InduSense
 
-> **En clair :** le RGPD (Règlement général sur la protection des données) est la loi européenne qui protège les
-> **données personnelles**. Son article 5 fixe **7 principes**. Ton rôle de ML engineer : transformer chaque principe
-> en **décisions techniques** et garder des **preuves** de ce que tu as fait.
+> **En clair :** deux textes européens encadrent ton projet.
+> Le **RGPD** (Règlement général sur la protection des données) protège les **données personnelles** : son article 5 fixe **7 principes**.
+> L'**IA Act** (règlement sur l'intelligence artificielle) range chaque usage d'une IA dans **4 niveaux de risque**.
+> Ton rôle de ML engineer : transformer ces règles en **décisions techniques** et garder des **preuves** de ce que tu as fait.
 >
-> Source : cours du formateur sur les 7 principes du RGPD (non publié ici) + mes notes du 11/12.
+> Les parties 1 à 6 portent sur le RGPD, la partie 7 sur l'IA Act.
+>
+> Source : cours du formateur sur les 7 principes du RGPD (non publié ici), notes du 11/12 et exercice de classement IA Act.
 
-## Avant tout : qu'est-ce qu'une donnée personnelle ici ?
+## 1. Qu'est-ce qu'une donnée personnelle ici ?
 
 | Donnée                                     | Personnelle ?          | Pourquoi                                                                    |
 | ------------------------------------------ | ---------------------- | --------------------------------------------------------------------------- |
@@ -16,7 +19,7 @@
 | Machine + heure + **planning des équipes** | **Oui**, indirectement | En croisant, on retrouve qui était au poste                                 |
 | Badge remplacé par un code ou un hash      | **Oui, toujours**      | C'est une **pseudonymisation** : le lien avec la personne peut être rétabli |
 
-## Qui décide quoi ?
+## 2. Qui décide quoi ?
 
 | Rôle                                          | Qui c'est                                                                 | Ce qu'il fait                                                                       |
 | --------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -28,7 +31,7 @@
 > ⚠️ Le ML engineer **ne décide pas seul** de la base légale, des durées de conservation ou de la nécessité d'une
 > **AIPD** (analyse d'impact sur la protection des données). Il fait valider.
 
-## Les 7 principes
+## 3. Les 7 principes
 
 | #   | Principe                              | En clair                                                                                                                                             | Dans InduSense                                                                                                                                    | Ce que tu fais                                                                                                                                 | Preuve à garder                                                       |
 | --- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -42,7 +45,7 @@
 
 > **Pour retenir l'ordre :** Licite · Finalité · Minimum · Exact · Conservation · Sécurité · Responsable.
 
-## Pseudonymiser ou anonymiser ?
+## 4. Pseudonymiser ou anonymiser ?
 
 |                     | Pseudonymisation                                            | Anonymisation                                  |
 | ------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
@@ -62,7 +65,7 @@ connus et retrouver qui est qui. Avec un sel **gardé secret**, c'est beaucoup p
 **Attention aux recoupements** (tes notes) : badge pseudonymisé + numéro de machine + planning = on retrouve la personne.
 Et ça vaut aussi pour les **logs** : rien de personnel ne doit y apparaître.
 
-## Checklist avant de livrer un pipeline
+## 5. Checklist avant de livrer un pipeline
 
 | Question                                      | Ce que tu fournis                                   | Ce qui doit être validé par d'autres       |
 | --------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
@@ -72,7 +75,7 @@ Et ça vaut aussi pour les **logs** : rien de personnel ne doit y apparaître.
 | Les labels et le modèle sont-ils fiables ?    | Contrôles, exclusions, historique des corrections   | Critères de validation métier              |
 | Peut-on prouver ce qui a été fait ?           | Versions, tests, traces                             | Dossier de conformité                      |
 
-## Mise en situation (5 minutes)
+## 6. Mise en situation (5 minutes)
 
 Un technicien écrit dans l'interface : « Jean était absent lors de la panne de MACH-01 ».
 Le pipeline exporte tous les commentaires vers le jeu d'entraînement. Trouve 3 problèmes et 3 corrections.
@@ -83,23 +86,25 @@ Le pipeline exporte tous les commentaires vers le jeu d'entraînement. Trouve 3 
 | Cette info ne sert pas à prédire une panne      | Finalité                      | Exclure les commentaires des features et des exports                     |
 | Chaque copie multiplie les données à protéger   | Confidentialité, conservation | Encadrer l'accès et la durée du commentaire s'il est vraiment nécessaire |
 
-## IA Act : classer un cas dans la pyramide
+## 7. IA Act : classer un cas dans la pyramide
 
 L'**IA Act** est le règlement européen sur l'intelligence artificielle. Il range chaque usage d'une IA dans un niveau de risque.
 Le RGPD s'applique **en plus**, dès qu'il y a des données personnelles.
 
-| Niveau | Nom                                       | Ce que ça veut dire                                                               |
-| ------ | ----------------------------------------- | --------------------------------------------------------------------------------- |
-| 3      | Interdit (article 5)                      | Pratique défendue en Europe.                                                      |
-| 2      | Haut risque (article 6, annexes I et III) | Autorisé, mais avec contrôle humain, documentation et données de qualité.         |
-| 1      | Transparence (article 50)                 | Prévenir les gens : « vous parlez à une IA », « cette image est générée ».        |
-| 0      | Minimal                                   | Pas d'obligation propre à l'IA ; les autres lois (RGPD…) s'appliquent quand même. |
+| Niveau | Nom                                                                | Ce que ça veut dire                                                               |
+| ------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| 3      | **Interdit**, ou « risque inacceptable » (article 5)               | Pratique défendue en Europe.                                                      |
+| 2      | **Haut risque**, ou « risque élevé » (article 6, annexes I et III) | Autorisé, mais avec contrôle humain, documentation et données de qualité.         |
+| 1      | **Transparence**, ou « risque limité » (article 50)                | Prévenir les gens : « vous parlez à une IA », « cette image est générée ».        |
+| 0      | **Minimal**                                                        | Pas d'obligation propre à l'IA ; les autres lois (RGPD…) s'appliquent quand même. |
 
 !!! tip "En clair"
     La question à se poser : **à quoi sert l'IA, concrètement, et qui en subit les effets ?**
     C'est l'usage qui décide du niveau, pas la technique utilisée.
 
-### Cas d'entraînement, avec les réponses
+### 7.1 Cas d'entraînement, avec les réponses
+
+Les numéros sont ceux de l'exercice. Il en manque (09, 11 à 17) : ces cas ne sont pas encore traités ici.
 
 | N°  | Cas                                                                                                                                     | Niveau              | Pourquoi                                                                                                                         |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -123,12 +128,12 @@ Le RGPD s'applique **en plus**, dès qu'il y a des données personnelles.
     - **Cas 07 :** « caméra » ou « vision » ne veut pas dire haut risque. Si le modèle validait une pièce de **sécurité**, il pourrait devenir haut risque (annexe I, produits réglementés). Et si la caméra filme les opérateurs, le RGPD entre en jeu.
     - **Cas 18 :** « maintenance prédictive » ne veut pas dire haut risque. Elle le deviendrait si elle **pilotait la sécurité** : déclencher ou bloquer un arrêt d'urgence (annexe I), ou composant de sécurité d'une infrastructure critique comme l'eau, le gaz ou l'électricité (annexe III, point 2).
 
-### Ce que le RGPD ajoute
+### 7.2 Ce que le RGPD ajoute
 
-| Cas      | Point RGPD                                                                                                                                         |                 |                                                                                                                           |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 02 et 03 | Visage et voix utilisés pour identifier ou analyser quelqu'un = **données biométriques**, donc **sensibles** (article 9). Interdites par principe. |                 |                                                                                                                           |
-| 05, 08   | **Article 22** : droit de ne pas subir une décision **entièrement automatique** qui a un effet important (être écarté d'un emploi, d'un crédit).   |                 |                                                                                                                           |
-| 10       | Un appel au SAMU contient des **données de santé**, donc sensibles (article 9).                                                                    |                 |                                                                                                                           |
-| 18       | Un atelier analyse vibrations et températures des moteurs pour planifier le changement des roulements ; l'outil ne commande aucun arrêt            | **0 – Minimal** | Planification et stocks, **hors chaîne de sécurité** : ni annexe III, ni composant de sécurité. C'est le cas d'InduSense. |
-| Tous     | Les 7 principes vus plus haut s'appliquent : licéité, finalité, minimisation…                                                                      |                 |                                                                                                                           |
+| Cas                          | Point RGPD                                                                                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 02 et 03                     | Visage et voix utilisés pour identifier ou analyser quelqu'un = **données biométriques**, donc **sensibles** (article 9). Interdites par principe.                      |
+| 05 et 08                     | **Article 22** : droit de ne pas subir une décision **entièrement automatique** qui a un effet important (être écarté d'un emploi, d'un crédit).                        |
+| 10                           | Un appel au SAMU contient des **données de santé**, donc sensibles (article 9).                                                                                         |
+| 07 et 18                     | Tant qu'on ne mesure que des **machines**, il n'y a pas de donnée personnelle. Le RGPD revient dès qu'une personne est identifiable : opérateur filmé, badge, planning. |
+| Tous, s'il y a des personnes | Les 7 principes de la partie 3 s'appliquent : licéité, finalité, minimisation…                                                                                          |

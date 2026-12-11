@@ -1,12 +1,12 @@
-# 10 — Le pipeline complet : du brut au Gold Dataset
+# 08 — Le pipeline complet : du brut au Gold Dataset
 
-> **En clair :** la fiche 02 détaille l'étage **Bronze**. Celle-ci suit la donnée **jusqu'au bout** :
+> **En clair :** la fiche [07 — Architecture médaillon](07-architecture-medaillon.md) détaille l'étage **Bronze**. Celle-ci suit la donnée **jusqu'au bout** :
 > nettoyage (Silver), préparation pour le modèle (Gold), puis « mise sous scellés » avec Git + DVC.
 > Le but final : un modèle de **classification** qui prévient **n heures avant** un arrêt machine non planifié.
 >
 > Source : guide d'ingestion du formateur (non publié ici).
 
-## Vue d'ensemble
+## 1. Vue d'ensemble
 
 ```mermaid
 flowchart LR
@@ -24,28 +24,30 @@ flowchart LR
 | **Gold**         | Silver enrichi | `gold.ml_*_features` | **Pas de fuite du futur**, normalisation apprise sur le train seulement | Snapshots Parquet + DVC         |
 | **Entraînement** | Snapshot Gold  | Modèle               | Optimiser recall et F1 sur les arrêts imprévus                          | Git + `.dvc` + MLflow           |
 
----
-
-## 1. Bronze : ce que le guide ajoute
+## 2. Bronze : ce que le guide ajoute
 
 Le guide propose 4 colonnes techniques un peu différentes de celles de ton code. **Les deux sont valables**,
 l'important est de pouvoir expliquer ton choix.
 
-| Besoin                    | Guide du cours                                                                                     | Ton code (`bronze/models.py`)                 |
-| ------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Quel chargement ?         | `_batch_id`                                                                                        | `batch_id`                                    |
-| Empreinte de la ligne     | `_row_checksum` (SHA-256)                                                                          | `row_checksum` (SHA-256)                      |
-| Quand chargé ?            | `_ingested_at` (dans chaque ligne)                                                                 | dans `ingestion_batch.datetime`               |
-| Quel fichier ?            | `_source_file` (dans chaque ligne)                                                                 | dans `ingestion_batch.sources_summary`        |
-| Quelle ligne du fichier ? | —                                                                                                  | `source_record_index`                         |
-| Ligne complète ?          | —                                                                                                  | `completeness_ratio`                          |
-| Journal des chargements   | `ingestion_batches_log` : lignes **lues / insérées / rejetées**, statut SUCCESS / PARTIAL / FAILED | `ingestion_batch` : début, fin, durée, statut |
+| Besoin                    | Guide du cours                                                                                     | Ton code (`bronze/models.py`)                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Quel chargement ?         | `_batch_id`                                                                                        | `batch_id`                                                                                                                             |
+| Empreinte de la ligne     | `_row_checksum` (SHA-256)                                                                          | `row_checksum` (SHA-256)                                                                                                               |
+| Quand chargé ?            | `_ingested_at` (dans chaque ligne)                                                                 | dans `ingestion_batch.datetime`                                                                                                        |
+| Quel fichier ?            | `_source_file` (dans chaque ligne)                                                                 | dans `ingestion_batch.sources_summary`                                                                                                 |
+| Quelle ligne du fichier ? | —                                                                                                  | `source_record_index`                                                                                                                  |
+| Ligne complète ?          | —                                                                                                  | `completeness_ratio`                                                                                                                   |
+| Journal des chargements   | `ingestion_batches_log` : lignes **lues / insérées / rejetées**, statut SUCCESS / PARTIAL / FAILED | `ingestion_batch` : début, fin, durée, statut SUCCEEDED / PARTIAL / FAILED, et un résumé par source (lignes lues, insérées, en erreur) |
 
-> 💡 Idée du guide à reprendre : compter les lignes **lues**, **insérées** et **rejetées** à chaque chargement.
-> Si lues ≠ insérées + rejetées, il y a un problème.
+> 💡 Cette idée du guide est reprise dans ton code : à chaque chargement, il compte les lignes **lues**, **insérées**
+> et **en erreur**. Si lues ≠ insérées + erreurs, le chargement n'est pas déclaré réussi.
 
-**Mot à connaître : idempotent.** Une ingestion est idempotente si la relancer 2 fois ne crée pas de doublons.
-Le checksum de la ligne sert à ça.
+**Mot à connaître : idempotent.** Une opération est idempotente si la relancer 2 fois donne le même résultat qu'une seule fois.
+Ton chargement Bronze ne l'est **pas**, et c'est voulu : chaque exécution crée un **nouveau lot**, donc les mêmes lignes
+entrent une 2ᵉ fois, avec un autre `batch_id`. Comme leur `row_checksum` est identique, l'étage Silver peut les reconnaître
+et n'en garder qu'une.
+
+> Le détail du chargement, commande par commande : fiche [09 — Projet pas à pas](09-projet-pas-a-pas.md), partie 3.7.
 
 **Graphiques attendus en Bronze :**
 
@@ -54,9 +56,7 @@ Le checksum de la ligne sert à ça.
 | Barres empilées « insérées / rejetées » | La qualité de chaque chargement  |
 | Lignes complètes / incomplètes          | La part de lignes avec des trous |
 
----
-
-## 2. Silver : nettoyer, typer, protéger
+## 3. Silver : nettoyer, typer, protéger
 
 ```mermaid
 flowchart LR
@@ -73,15 +73,15 @@ flowchart LR
 **3NF (3ᵉ forme normale) :** des tables bien découpées, sans information répétée. Ex. : le modèle de la machine
 est stocké une fois dans `silver.machines`, pas recopié dans chaque ligne de télémétrie.
 
-### Les règles de nettoyage du guide, et ce qu'elles donnent sur tes données
+### 3.1 Les règles de nettoyage du guide, et ce qu'elles donnent sur tes données
 
-| Règle du guide                                                                                         | En clair                                                | ⚠️ Sur les données InduSense                                                                                                                                                              |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Déduplication** sur `(machine, horodatage)`, garder le plus récent                                   | Une seule mesure par machine et par heure               | Tes 1 346 doublons ont des valeurs presque identiques et **pas** de date de réception : « le plus récent » n'existe pas. Choisis une autre règle (1ʳᵉ ligne, moyenne) et **justifie-la**. |
-| **Clipping** (bornage) des valeurs aberrantes aux percentiles 1 % et 99 %, ou `NULL` si sonde en panne | Ramener les valeurs extrêmes dans une plage raisonnable | Exemple du guide : température < 0 ou > 180 °C. Demande les **seuils constructeur** au métier.                                                                                            |
-| **Imputation** si coupure ≤ 30 min : interpolation linéaire ou *forward fill*                          | Combler un petit trou                                   | Ta télémétrie est **horaire** : le plus petit trou fait déjà 1 h. La règle des 30 min ne s'applique pas telle quelle : fixe ton propre seuil et justifie-le.                              |
-| **Pas d'imputation** si coupure > 30 min                                                               | Ne pas inventer d'activité pendant un arrêt             | Un long trou peut **justement** être une panne : ne pas le masquer.                                                                                                                       |
-| **RGPD** : supprimer nom et badge, garder seulement l'équipe (matin / après-midi / nuit)               | Minimisation                                            | Voir la fiche 09 sur la différence entre hachage salé et vraie anonymisation                                                                                                              |
+| Règle du guide                                                                                         | En clair                                                | ⚠️ Sur les données InduSense                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Déduplication** sur `(machine, horodatage)`, garder le plus récent                                   | Une seule mesure par machine et par heure               | Tes 1 346 lignes en trop (1 340 couples machine + heure présents plusieurs fois) ont des valeurs presque identiques et **pas** de date de réception : « le plus récent » n'existe pas. Choisis une autre règle (1ʳᵉ ligne, moyenne) et **justifie-la**. |
+| **Clipping** (bornage) des valeurs aberrantes aux percentiles 1 % et 99 %, ou `NULL` si sonde en panne | Ramener les valeurs extrêmes dans une plage raisonnable | Exemple du guide : température < 0 ou > 180 °C. Demande les **seuils constructeur** au métier.                                                                                                                                                          |
+| **Imputation** si coupure ≤ 30 min : interpolation linéaire ou *forward fill*                          | Combler un petit trou                                   | Ta télémétrie est **horaire** : le plus petit trou fait déjà 1 h. La règle des 30 min ne s'applique pas telle quelle : fixe ton propre seuil et justifie-le.                                                                                            |
+| **Pas d'imputation** si coupure > 30 min                                                               | Ne pas inventer d'activité pendant un arrêt             | Un long trou peut **justement** être une panne : ne pas le masquer.                                                                                                                                                                                     |
+| **RGPD** : supprimer nom et badge, garder seulement l'équipe (matin / après-midi / nuit)               | Minimisation                                            | Voir la fiche [05 — RGPD et IA Act](05-rgpd-ia-act.md), partie 4 : hachage salé ou vraie anonymisation ?                                                                                                                                                |
 
 | Mot                        | En clair                                                                                      |
 | -------------------------- | --------------------------------------------------------------------------------------------- |
@@ -97,11 +97,9 @@ est stocké une fois dans `silver.machines`, pas recopié dans chaque ligne de t
 | Matrice des valeurs manquantes     | Ce qui reste vide, par colonne et par machine                     |
 | Histogrammes / KDE                 | La forme des distributions (sont-elles physiquement plausibles ?) |
 
----
+## 4. Gold : préparer le modèle sans tricher
 
-## 3. Gold : préparer le modèle sans tricher
-
-### La fenêtre anti-fuite
+### 4.1 La fenêtre anti-fuite
 
 Pour chaque machine, à un instant **t** (exemple : 14h00) :
 
@@ -121,7 +119,7 @@ gantt
     Cible (panne ?) :done, 16:00, 18:00
 ```
 
-### Les 4 règles d'or du Gold
+### 4.2 Les 4 règles d'or du Gold
 
 | #   | Règle                                                                                                                                 | Pourquoi                                                  |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -130,7 +128,7 @@ gantt
 | 3   | Découpage **chronologique** (ex. mois 1-8 = train, 9-10 = test). **Interdit** : mélange aléatoire (*Random K-Fold*).                  | Sinon le modèle voit le futur pendant l'entraînement      |
 | 4   | `StandardScaler` et `PCA` **appris sur le train seulement**, sauvegardés (`scaler.pkl`, `pca.pkl`), puis appliqués tels quels au test | Sinon les moyennes du test « fuient » dans l'entraînement |
 
-### Exemples de features
+### 4.3 Exemples de features
 
 | Feature du guide               | En clair                                   | Disponible chez InduSense ?                                                                                                                                            |
 | ------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -148,9 +146,7 @@ gantt
 | Scree plot (éboulis) PCA | Combien de composantes garder                      |
 | Barres des classes 0 / 1 | Le déséquilibre (pannes très rares)                |
 
----
-
-## 4. Versionner le Gold avec Git + DVC
+## 5. Versionner le Gold avec Git + DVC
 
 > **En clair :** Git n'aime pas les gros fichiers. **DVC** stocke le gros fichier ailleurs et laisse dans Git
 > un petit fichier `.dvc` (une « étiquette » avec l'empreinte). Ainsi chaque version du modèle est liée à la

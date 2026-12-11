@@ -1,11 +1,13 @@
-// Rend cliquables les mots définis dans la page « Définitions des termes » (07-glossaire).
+// Rend cliquables les mots définis dans la fiche « Définitions des termes ».
 // - Sur la page des définitions : donne un identifiant à chaque ligne (ex. #t-overfitting).
 // - Sur les autres pages : la 1re apparition de chaque terme devient un lien vers sa définition,
 //   avec la définition en infobulle. Rien à maintenir à la main : ajouter une ligne au tableau suffit.
 (function () {
-  var PAGE = "07-glossaire";
-  // Alias trop ambigus pour être liés automatiquement.
-  var EXCLUDE = ["article 5", "article 50", "7 principes", "modèle", "uv", "seuil", "cible", "api", "test", "split train"];
+  // Morceau de l'adresse de la fiche des définitions (sans son numéro, pour survivre à une renumérotation).
+  var PAGE = "definitions";
+  // Alias trop ambigus pour être liés automatiquement (mots courants, ou mots qui ont un autre sens ailleurs).
+  var EXCLUDE = ["article 5", "article 50", "7 principes", "modèle", "uv", "seuil", "cible", "api", "test", "split train",
+    "interdit", "transparence", "exactitude", "surveillance", "minimal", "rappel"];
   var SKIP = "a, code, pre, h1, h2, h3, h4, h5, h6, script, style, button, label, .headerlink, #qcm, .md-nav, .gl-skip";
 
   function slug(s) {
