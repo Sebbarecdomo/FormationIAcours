@@ -1,9 +1,10 @@
 # QCM interactif
 
 !!! info "Mode d'emploi"
-    L'épreuve écrite, c'est **15 questions en 45 min** sur les compétences **C1, C2 et C4**.
-    Ici : choisis une réponse par question, puis clique sur **Corriger**. Tu vois ton score et une explication pour chaque question.
-    **Mélanger** change l'ordre des questions pour t'entraîner à nouveau.
+    - **Entraînement** : tu choisis les compétences et le nombre de questions. Après chaque réponse, tu vois tout de suite si c'est juste, avec une explication.
+    - **Examen blanc** : comme le vrai QCM, **15 questions au hasard en 45 minutes**. La correction arrive à la fin.
+    - À la fin : ton score, le détail par compétence (C1, C2, C4), la liste de tes erreurs et un bouton pour **refaire seulement tes erreurs**.
+    - Ton meilleur score est gardé dans ton navigateur.
 
     Ce sont des questions d'entraînement écrites à partir des fiches, **pas** les vraies questions de l'examen.
 

@@ -23,7 +23,7 @@ Projet fil rouge : **InduSense 4.0**, une usine dont on veut **prévoir les pann
 | 04  | [Environnement technique](04-environnement.md)                      | Installer et lancer le projet (uv, Jupyter, Git)               |
 | 05  | [Étapes restantes](05-etapes-restantes.md)                          | Planning, livrables, checklist examen                          |
 | 06  | [Révision QCM](06-revision-qcm.md)                                  | Questions pour s'entraîner sur C1, C2, C4                      |
-| QCM | [QCM interactif](qcm.md) | 20 questions à choix multiples, score et corrections |
+| QCM | [QCM interactif](qcm.md) | 43 questions : entraînement ou examen blanc chronométré |
 | 07  | [Glossaire](07-glossaire.md)                                        | Tous les mots techniques, expliqués simplement                 |
 | 09  | [RGPD : les 7 principes](09-rgpd-7-principes.md)                    | Données personnelles, rôles, 7 principes appliqués à InduSense |
 | 10  | [Pipeline complet](10-pipeline-bronze-silver-gold.md)               | Silver, Gold, anti-fuite, versionnage Git + DVC                |
