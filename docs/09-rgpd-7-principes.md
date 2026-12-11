@@ -82,3 +82,42 @@ Le pipeline exporte tous les commentaires vers le jeu d'entraînement. Trouve 3 
 | La phrase identifie une personne et sa présence | Minimisation                  | Remplacer le texte libre par un fait machine structuré                   |
 | Cette info ne sert pas à prédire une panne      | Finalité                      | Exclure les commentaires des features et des exports                     |
 | Chaque copie multiplie les données à protéger   | Confidentialité, conservation | Encadrer l'accès et la durée du commentaire s'il est vraiment nécessaire |
+
+## IA Act : classer un cas dans la pyramide
+
+L'**IA Act** est le règlement européen sur l'intelligence artificielle. Il range chaque usage d'une IA dans un niveau de risque.
+Le RGPD s'applique **en plus**, dès qu'il y a des données personnelles.
+
+| Niveau | Nom                                       | Ce que ça veut dire                                                               |
+| ------ | ----------------------------------------- | --------------------------------------------------------------------------------- |
+| 3      | Interdit (article 5)                      | Pratique défendue en Europe.                                                      |
+| 2      | Haut risque (article 6, annexes I et III) | Autorisé, mais avec contrôle humain, documentation et données de qualité.         |
+| 1      | Transparence (article 50)                 | Prévenir les gens : « vous parlez à une IA », « cette image est générée ».        |
+| 0      | Minimal                                   | Pas d'obligation propre à l'IA ; les autres lois (RGPD…) s'appliquent quand même. |
+
+!!! tip "En clair"
+    La question à se poser : **à quoi sert l'IA, concrètement, et qui en subit les effets ?**
+    C'est l'usage qui décide du niveau, pas la technique utilisée.
+
+### 5 cas d'entraînement, avec les réponses
+
+| N°  | Cas                                                                                                 | Niveau              | Pourquoi                                                                                                                         |
+| --- | --------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | Une mairie note les ménages (plaintes, amendes) et les fait reculer dans la file logement et crèche | **3 – Interdit**    | **Notation sociale** : on pénalise des gens dans un domaine sans rapport avec leur comportement. Article 5, point c.             |
+| 02  | Un centre d'appels analyse voix et visage des salariés en réunion pour mesurer leur enthousiasme    | **3 – Interdit**    | **Reconnaissance des émotions au travail** (interdite aussi à l'école), sauf raison médicale ou de sécurité. Article 5, point f. |
+| 03  | Une enseigne fait aspirer des portraits sur le Web et en vidéosurveillance pour une base faciale    | **3 – Interdit**    | **Collecte de visages sans ciblage** pour la reconnaissance faciale. Article 5, point e.                                         |
+| 04  | La police classe des habitants comme futurs délinquants d'après leur personnalité et leur profil    | **3 – Interdit**    | **Police prédictive sur le seul profil**, sans faits objectifs. Article 5, point d.                                              |
+| 05  | Un logisticien note les CV et ne montre aux recruteurs que les 30 % les mieux classés               | **2 – Haut risque** | Le **recrutement** est dans la liste du haut risque (annexe III, point 4).                                                       |
+
+!!! warning "Les pièges"
+    - **Cas 04 :** si l'IA aidait seulement un enquêteur humain, à partir de **faits objectifs et vérifiables**, ce ne serait plus interdit mais du haut risque.
+    - **Cas 05 :** 70 % des candidats sont écartés **sans qu'un humain les regarde**. Or le haut risque exige un **contrôle humain réel**.
+      Le logisticien doit aussi informer les candidats et les représentants du personnel, garder les journaux (logs) et surveiller les biais.
+
+### Ce que le RGPD ajoute
+
+| Cas      | Point RGPD                                                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 02 et 03 | Visage et voix utilisés pour identifier ou analyser quelqu'un = **données biométriques**, donc **sensibles** (article 9). Interdites par principe. |
+| 05       | **Article 22** : droit de ne pas subir une décision **entièrement automatique** qui a un effet important (être écarté d'un emploi).                |
+| Tous     | Les 7 principes vus plus haut s'appliquent : licéité, finalité, minimisation…                                                                      |
